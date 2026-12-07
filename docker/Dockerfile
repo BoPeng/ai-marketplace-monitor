@@ -59,8 +59,10 @@ LABEL org.opencontainers.image.title="AI Marketplace Monitor" \
 #   - websockify + novnc: browser-based VNC client
 #   - supervisor: process manager
 #   - ca-certificates, curl, git: misc tooling
-#   - fonts and libs needed by Chromium are installed by `playwright install --with-deps`
+#   - libatomic1: needed by the Node.js that Playwright bundles to run `playwright`
+#   - fonts and libs needed by Chromium are installed by `playwright install-deps`
 RUN apt-get update && apt-get install -y --no-install-recommends \
+        libatomic1 \
         xvfb \
         x11vnc \
         xauth \
