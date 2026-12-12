@@ -18,7 +18,7 @@ from logging import Logger
 from typing import Any, Callable, ClassVar, Dict, Generic, List, Optional, Tuple, Type, TypeVar
 
 import requests  # type: ignore
-from diskcache import Cache  # type: ignore
+from diskcache_community import Cache
 from PIL import Image
 
 from .listing import Listing
