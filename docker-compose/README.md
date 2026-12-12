@@ -11,4 +11,4 @@ cp .env.example .env && chmod 600 .env   # then edit .env
 docker compose up -d
 ```
 
-See the [Docker Compose installation guide](../docs/docker-installation.md) for the first run, updates and troubleshooting.
+See the [Docker Compose installation guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/docker-installation.md) for the first run, updates and troubleshooting.

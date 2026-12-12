@@ -12,7 +12,7 @@ Templates for self-hosted platforms that install aimm's Docker image (`ghcr.io/b
 | [`truenas/ai-marketplace-monitor/`](truenas/ai-marketplace-monitor/) | TrueNAS SCALE apps (community train) | pinned by digest |
 | [`cosmos/AI-Marketplace-Monitor/`](cosmos/AI-Marketplace-Monitor/) | Cosmos Cloud servapps market | `latest` |
 
-For Synology and QNAP, see "NAS and container managers" in the [Docker installation guide](../docs/docker-installation.md). Each template sets the same variables as that guide: `FACEBOOK_USERNAME` and `FACEBOOK_PASSWORD` (aimm's Facebook login, which also signs you in to the web UI), `UNITYSVC_API_KEY` for the default configuration, `PUID`/`PGID`, and the data folder mounted at `/data`.
+For Synology and QNAP, see "NAS and container managers" in the [Docker installation guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/docker-installation.md). Each template sets the same variables as that guide: `FACEBOOK_USERNAME` and `FACEBOOK_PASSWORD` (aimm's Facebook login, which also signs you in to the web UI), `UNITYSVC_API_KEY` for the default configuration, `PUID`/`PGID`, and the data folder mounted at `/data`.
 
 ## Unraid
 

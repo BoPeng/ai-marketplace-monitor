@@ -19,6 +19,8 @@ An intelligent tool that monitors **Facebook Marketplace** listings using AI to 
 
 **📚 [Read the Full Documentation](https://ai-marketplace-monitor.readthedocs.io/)**
 
+> **This is the classic, single-package AIMM, and its development has stopped (0.10.17 is the last release).** AIMM continues as a core with plugins: [aimm-core](https://github.com/BoPeng/aimm-core), with a package for each marketplace, AI service and notification channel. Its [documentation](https://ai-marketplace-monitor.readthedocs.io/) replaces the classic documentation, which stays [at the 0.10.16 release](https://github.com/BoPeng/ai-marketplace-monitor/tree/v0.10.16/docs). New features go to the modular packages only.
+
 **☁️ [Try it hosted on UnitySVC](https://unitysvc.com/services/labs/aimm-unitysvc)**: nothing to install. UnitySVC runs AIMM for you in a container of its own, for **$15 a month, about $0.50 a day, billed by the minute** while it runs, so you can stop it when you are not searching. The AI that rates the listings and the notifications are billed at their own prices. It is for personal use, and scheduled searches are at least 30 minutes apart.
 
 AIMM runs in a terminal or in its web UI, which starts with it:
@@ -27,7 +29,7 @@ AIMM runs in a terminal or in its web UI, which starts with it:
 
 ![AIMM searching in a terminal](docs/search_in_action.png)
 
-**Web UI**: the config editor, the Assistant chat that sets AIMM up for you and answers questions about what it found, and the listings AIMM evaluated with their AI ratings; it also shows the live log and AIMM's browser when Facebook asks for a check (see [Web UI](docs/webui.md))
+**Web UI**: the config editor, the Assistant chat that sets AIMM up for you and answers questions about what it found, and the listings AIMM evaluated with their AI ratings; it also shows the live log and AIMM's browser when Facebook asks for a check (see [Web UI](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/webui.md))
 
 ![The AIMM web UI](docs/webui_screenshot.png)
 
@@ -44,11 +46,11 @@ AI: Great deal; A well-priced, well-maintained camera meets all search criteria,
 ## What's New
 
 - **Runs on your NAS or home server**: install AIMM on Unraid, TrueNAS SCALE, CasaOS, ZimaOS, Cosmos or Portainer from its template, or on a Synology or QNAP NAS with Docker, so it searches around the clock. See [Run with Docker](#run-with-docker).
-- **Seller reputation**: AIMM evaluates each seller, from how long they have been on Facebook, their listings and sales, their rating and what buyers say in reviews, and the AI identifies unreliable and malicious sellers automatically: new accounts, dealers posing as private sellers, bait listings, no-shows. Its rating and notifications tell you why. See [Seller information](https://ai-marketplace-monitor.readthedocs.io/en/latest/configuration-guide.html#seller-information).
+- **Seller reputation**: AIMM evaluates each seller, from how long they have been on Facebook, their listings and sales, their rating and what buyers say in reviews, and the AI identifies unreliable and malicious sellers automatically: new accounts, dealers posing as private sellers, bait listings, no-shows. Its rating and notifications tell you why. See [Seller information](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/configuration-guide.rst).
 - **Guided Facebook login**: AIMM types your Facebook username and password, then waits for you to complete any CAPTCHA or security code before it searches. In Docker, the web UI shows a banner with an **Open browser** button. See [Run the Monitor](#run-the-monitor).
 - **AI-assisted configuration**: `aimm configure` guides users through AI services, marketplace searches, items, notifications, regions, translations, and monitor settings without hand-writing TOML.
 - **UnitySVC for AI and notifications**: Use one [UnitySVC](https://unitysvc.com/) key for almost arbitrary AI models, email and 100+ notification channels. See [What you need](#what-you-need).
-- **Built-in Web UI**: Edit config, add AI backends, and monitor live logs from your browser — starts automatically with the monitor. See [Web UI documentation](docs/webui.md).
+- **Built-in Web UI**: Edit config, add AI backends, and monitor live logs from your browser — starts automatically with the monitor. See [Web UI documentation](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/webui.md).
 
 **Table of Contents:**
 
@@ -112,7 +114,7 @@ AI: Great deal; A well-priced, well-maintained camera meets all search criteria,
 
 AIMM searches **Facebook Marketplace**, which needs a Facebook account for AIMM to log in with (`FACEBOOK_USERNAME` and `FACEBOOK_PASSWORD`) and a browser that AIMM controls (installed with `playwright install`). To rate listings and to tell you about them, it uses three external services: an AI, email, and phone or chat alerts. You can set them up in one of two ways:
 
-**1. With UnitySVC (recommended).** One API key (`UNITYSVC_API_KEY`) covers all three: AI models paid per use, free email to your UnitySVC address or through your own mail server, and alerts to Discord, Slack, Telegram, Pushover, SMS and 100+ other channels. Accounts you already have, such as an OpenAI key or a Telegram bot, are saved once in UnitySVC instead of in AIMM's configuration. UnitySVC is run by the maintainer of AIMM; [Why UnitySVC](docs/README.md#why-unitysvc) explains how it works.
+**1. With UnitySVC (recommended).** One API key (`UNITYSVC_API_KEY`) covers all three: AI models paid per use, free email to your UnitySVC address or through your own mail server, and alerts to Discord, Slack, Telegram, Pushover, SMS and 100+ other channels. Accounts you already have, such as an OpenAI key or a Telegram bot, are saved once in UnitySVC instead of in AIMM's configuration. UnitySVC is run by the maintainer of AIMM; [Why UnitySVC](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/README.md#why-unitysvc) explains how it works.
 
 ```mermaid
 flowchart LR
@@ -256,14 +258,14 @@ What happens next:
    Facebook login" banner) and reminds you in the log every few minutes.
    If Facebook keeps asking for CAPTCHAs, turn on two-factor authentication
    for your Facebook account, so that you confirm the login on your phone
-   instead (see [Troubleshooting](docs/troubleshooting.rst)).
+   instead (see [Troubleshooting](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/troubleshooting.rst)).
 3. Once you are logged in, AIMM searches Facebook Marketplace and notifies you
    of matching items. If Facebook logs it out later, it waits for you the same
    way.
 4. AIMM saves the Facebook session, so the next time it starts it is still
    logged in, without a new login, CAPTCHA or security code.
 
-A web UI also starts automatically at [http://127.0.0.1:8467](http://127.0.0.1:8467) for editing config and monitoring logs — see [Web UI Guide](docs/webui.md). `aimm` is the same as `aimm run`; `ai-marketplace-monitor` provides the same interface.
+A web UI also starts automatically at [http://127.0.0.1:8467](http://127.0.0.1:8467) for editing config and monitoring logs — see [Web UI Guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/webui.md). `aimm` is the same as `aimm run`; `ai-marketplace-monitor` provides the same interface.
 
 **You never need to restart AIMM to change your configuration.** Save the config file, in the web UI, with `aimm configure` or in any editor, and the running monitor picks up the change on its own: after the current search it reloads the configuration and searches all items with it. The **⏸** button in the web UI stops the monitor only when you need its browser to yourself, and **▶** starts it again.
 
@@ -287,18 +289,18 @@ docker run -d --name aimm \
 
 Then open [http://localhost:8467](http://localhost:8467) and sign in with your Facebook username and password, the values of `FACEBOOK_USERNAME` and `FACEBOOK_PASSWORD`. If Facebook asks for a check, click **Open browser** in the banner of the web UI and complete it there; searches start once you are logged in.
 
-The [Docker installation guide](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#docker) ([source](docs/docker-installation.md)) covers the ways to run the image, from the container engine itself to NAS and home-server systems:
+The [Docker installation guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst) ([source](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/docker-installation.md)) covers the ways to run the image, from the container engine itself to NAS and home-server systems:
 
-- [Docker](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#quick-start-with-docker-run), the container engine: `docker run`, as above, starts the container from the command line.
-- [Docker Compose](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#set-up-with-docker-compose), Docker's tool for declarative configuration: the container is described in `docker-compose.yml`, with its settings in a `.env` file (both in [`docker-compose/`](docker-compose/)), and `docker compose up -d` creates it the same way every time.
-- [Portainer](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#portainer), a web interface for managing Docker containers and Compose stacks: point its **App Templates** at a community template list that includes AIMM, and deploy AIMM from there.
-- [Synology](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#synology-container-manager-dsm-7-2-or-later) and [QNAP](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#qnap-container-station-3) NAS run containers in their own apps, Container Manager and Container Station, so AIMM runs on your NAS around the clock with the same Compose file.
-- [Unraid](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#unraid): add AIMM's template, then create the container from it under **Docker › Add Container**.
-- [TrueNAS SCALE](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#truenas-scale-community-edition-24-10-or-later): add AIMM as a custom app with **Install via YAML** and our configuration file, [`deploy/truenas/install-via-yaml.yaml`](deploy/truenas/install-via-yaml.yaml).
-- [CasaOS and ZimaOS](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#casaos-and-zimaos): import AIMM's template with **Custom Install**.
-- [Cosmos](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#cosmos): import AIMM's template under **ServApps**.
+- [Docker](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst), the container engine: `docker run`, as above, starts the container from the command line.
+- [Docker Compose](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst), Docker's tool for declarative configuration: the container is described in `docker-compose.yml`, with its settings in a `.env` file (both in [`docker-compose/`](docker-compose/)), and `docker compose up -d` creates it the same way every time.
+- [Portainer](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst), a web interface for managing Docker containers and Compose stacks: point its **App Templates** at a community template list that includes AIMM, and deploy AIMM from there.
+- [Synology](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst) and [QNAP](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst) NAS run containers in their own apps, Container Manager and Container Station, so AIMM runs on your NAS around the clock with the same Compose file.
+- [Unraid](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst): add AIMM's template, then create the container from it under **Docker › Add Container**.
+- [TrueNAS SCALE](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst): add AIMM as a custom app with **Install via YAML** and our configuration file, [`deploy/truenas/install-via-yaml.yaml`](deploy/truenas/install-via-yaml.yaml).
+- [CasaOS and ZimaOS](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst): import AIMM's template with **Custom Install**.
+- [Cosmos](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst): import AIMM's template under **ServApps**.
 
-The guide also covers running behind a [reverse proxy](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#behind-a-reverse-proxy), [updates](https://ai-marketplace-monitor.readthedocs.io/en/latest/installation.html#update), and running AIMM commands in the container.
+The guide also covers running behind a [reverse proxy](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst), [updates](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/installation.rst), and running AIMM commands in the container.
 
 ## 💡 Example Usage
 
@@ -358,12 +360,12 @@ digest_at = '08:00'
 For detailed information on setup and advanced features, see the comprehensive documentation:
 
 - **[📖 Full Documentation](https://ai-marketplace-monitor.readthedocs.io/)** - Complete guide and reference
-- **[🚀 Quick Start Guide](https://ai-marketplace-monitor.readthedocs.io/en/latest/quickstart.html)** - Get up and running in 10 minutes
-- **[🔍 Features Overview](https://ai-marketplace-monitor.readthedocs.io/en/latest/features.html)** - Complete feature list
-- **[📱 Usage Guide](https://ai-marketplace-monitor.readthedocs.io/en/latest/usage.html)** - Command-line options and tips
-- **[🔧 Configuration Guide](https://ai-marketplace-monitor.readthedocs.io/en/latest/configuration-guide.html)** - Notifications, AI prompts, multi-location search
-- **[⚙️ Configuration Reference](https://ai-marketplace-monitor.readthedocs.io/en/latest/configuration.html)** - Complete configuration reference
-- **[🖥️ Web UI Guide](docs/webui.md)** - Built-in web interface for config editing and monitoring
+- **[🚀 Quick Start Guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/quickstart.rst)** - Get up and running in 10 minutes
+- **[🔍 Features Overview](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/features.rst)** - Complete feature list
+- **[📱 Usage Guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/usage.rst)** - Command-line options and tips
+- **[🔧 Configuration Guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/configuration-guide.rst)** - Notifications, AI prompts, multi-location search
+- **[⚙️ Configuration Reference](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/configuration.rst)** - Complete configuration reference
+- **[🖥️ Web UI Guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/webui.md)** - Built-in web interface for config editing and monitoring
 
 ### Key Topics Covered in Documentation
 
@@ -407,7 +409,7 @@ Contributions are welcome! Here are some ways you can contribute:
 - 🤖 Add support for new AI providers
 - 📱 Add new notification methods
 
-Please read our [Contributing Guidelines](https://ai-marketplace-monitor.readthedocs.io/en/latest/contributing.html) before submitting a Pull Request.
+Please read our [Contributing Guidelines](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/contributing.rst) before submitting a Pull Request.
 
 ## 📜 License
 
