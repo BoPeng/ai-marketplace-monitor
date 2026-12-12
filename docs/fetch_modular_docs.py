@@ -12,8 +12,13 @@ the latest release tag (the default branch if there is none), and copies the rep
 ``docs/`` folder if that has an ``index.md``, or else its ``README.md`` as the page. Relative
 links and images in a README are made to point to GitHub. A repository that cannot be fetched is
 skipped with a warning, so that it never breaks the build.
+
+To preview the site with documentation that is not released yet, set ``AIMM_DOCS_SOURCES`` to a
+folder with checkouts of the repositories (``aimm-openai/``, ...): those are read instead of the
+releases on GitHub.
 """
 
+import os
 import re
 import shutil
 import subprocess
@@ -36,6 +41,7 @@ KINDS = {
     "notification": "Notification channels",
     "email": "Email",
     "commands": "Commands and interfaces",
+    "resources": "Shared resources",
 }
 
 
@@ -70,35 +76,55 @@ def absolute_links(text: str, repo: str, ref: str) -> str:
 
 def fetch(repo: str) -> dict:
     name = repo.split("/")[1]
+    local = os.environ.get("AIMM_DOCS_SOURCES")
+    if local and (Path(local) / name).is_dir():
+        return copy_docs(Path(local) / name, repo, name, "HEAD", "local checkout")
     url = f"https://github.com/{repo}.git"
     tag = latest_tag(url)
     with tempfile.TemporaryDirectory() as tmp:
         clone = Path(tmp) / name
         branch = ["--branch", tag] if tag else []
         run("git", "clone", "--depth", "1", *branch, url, str(clone))
-        target = OUT / name
-        shutil.rmtree(target, ignore_errors=True)
-        project = tomllib.loads((clone / "pyproject.toml").read_text(encoding="utf-8"))["project"]
-        entry_points = project.get("entry-points", {})
-        info = {
-            "name": name,
-            "description": project.get("description", ""),
-            "kinds": [k for k in KINDS if f"aimm_core.{k}" in entry_points],
-            "source": "docs/" if (clone / "docs" / "index.md").is_file() else "README.md",
-            "ref": tag or "default branch",
-        }
-        if info["source"] == "docs/":
-            shutil.copytree(clone / "docs", target, ignore=shutil.ignore_patterns(".*"))
-            info["pages"] = {p.stem for p in target.glob("*.md")}
-            return info
-        readme = clone / "README.md"
-        target.mkdir(parents=True)
-        (target / "index.md").write_text(
-            absolute_links(readme.read_text(encoding="utf-8"), repo, tag or "HEAD"),
-            encoding="utf-8",
-        )
-        info["pages"] = {"index"}
+        return copy_docs(clone, repo, name, tag or "HEAD", tag or "default branch")
+
+
+def copy_docs(clone: Path, repo: str, name: str, ref: str, label: str) -> dict:
+    """Copy the documentation of the checkout ``clone`` into ``docs/modular/<name>/``."""
+    target = OUT / name
+    shutil.rmtree(target, ignore_errors=True)
+    project = tomllib.loads((clone / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    entry_points = project.get("entry-points", {})
+    info = {
+        "name": name,
+        "description": project.get("description", ""),
+        "kinds": [k for k in KINDS if f"aimm_core.{k}" in entry_points],
+        "source": "docs/" if (clone / "docs" / "index.md").is_file() else "README.md",
+        "ref": label,
+    }
+    if info["source"] == "docs/":
+        shutil.copytree(clone / "docs", target, ignore=shutil.ignore_patterns(".*", "examples"))
+        info["pages"] = {p.stem for p in target.glob("*.md")}
+        add_toctree(target)
         return info
+    target.mkdir(parents=True)
+    (target / "index.md").write_text(
+        absolute_links((clone / "README.md").read_text(encoding="utf-8"), repo, ref),
+        encoding="utf-8",
+    )
+    info["pages"] = {"index"}
+    return info
+
+
+def add_toctree(target: Path) -> None:
+    """List the other pages of a package under its index, so that the site can reach them."""
+    pages = sorted(
+        (p.relative_to(target).with_suffix("").as_posix() for p in target.rglob("*.md")),
+        key=lambda p: (p.count("/"), p),
+    )
+    pages = [p for p in pages if p != "index"]
+    if pages:
+        with open(target / "index.md", "a", encoding="utf-8") as f:
+            f.write("\n```{toctree}\n:hidden:\n\n" + "\n".join(pages) + "\n```\n")
 
 
 def write_overview(packages: list[dict]) -> None:

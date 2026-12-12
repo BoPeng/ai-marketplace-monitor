@@ -5,9 +5,15 @@ BoPeng/aimm-webui
 BoPeng/aimm-configure
 BoPeng/aimm-mcp
 BoPeng/aimm-browser
+BoPeng/aimm-facebook
+unitysvc-labs/aimm-ebay
 BoPeng/aimm-openai
 BoPeng/aimm-anthropic
 BoPeng/aimm-ollama
-BoPeng/aimm-ntfy
+BoPeng/aimm-ai-subscription
 unitysvc-labs/aimm-unitysvc
-unitysvc-labs/aimm-ebay
+BoPeng/aimm-email
+BoPeng/aimm-ntfy
+BoPeng/aimm-pushover
+BoPeng/aimm-pushbullet
+BoPeng/aimm-telegram

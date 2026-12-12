@@ -16,6 +16,7 @@ describes it, and has a section for each kind of plugin it provides.
    modular/notification
    modular/email
    modular/commands
+   modular/resources
 
 .. toctree::
    :maxdepth: 1

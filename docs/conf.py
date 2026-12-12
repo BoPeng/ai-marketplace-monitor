@@ -85,6 +85,8 @@ myst_fence_as_directive = ["mermaid"]
 # be clipped when the page font loads after the diagram is laid out.
 mermaid_init_config = {"startOnLoad": False, "flowchart": {"htmlLabels": False}}
 
+# anchors for the headings of the fetched pages, which link to each other by heading
+myst_heading_anchors = 3
 myst_enable_extensions = [
     "colon_fence",
     "deflist",
