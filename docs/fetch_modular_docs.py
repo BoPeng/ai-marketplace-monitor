@@ -7,15 +7,14 @@ package provides is read from the ``aimm_core.*`` entry points of its ``pyprojec
 those the script writes the overview page and one page for each kind, listing its packages.
 
 Run it before building the site: ``python docs/fetch_modular_docs.py``. Read the Docs runs it in
-``.readthedocs.yaml`` (``jobs.pre_build``). For each repository in ``modular-repos.txt`` it takes
-the latest release tag (the default branch if there is none), and copies the repository's
-``docs/`` folder if that has an ``index.md``, or else its ``README.md`` as the page. Relative
+``.readthedocs.yml`` (``jobs.pre_build``). For each repository in ``modular-repos.txt`` it takes
+the default branch, and copies the repository's ``docs/`` folder if that has an ``index.md``, or else its ``README.md`` as the page. Relative
 links and images in a README are made to point to GitHub. A repository that cannot be fetched is
 skipped with a warning, so that it never breaks the build.
 
-To preview the site with documentation that is not released yet, set ``AIMM_DOCS_SOURCES`` to a
+To preview the site with documentation that is not pushed yet, set ``AIMM_DOCS_SOURCES`` to a
 folder with checkouts of the repositories (``aimm-openai/``, ...): those are read instead of the
-releases on GitHub.
+default branches on GitHub.
 """
 
 import os
@@ -33,7 +32,6 @@ except ModuleNotFoundError:  # Python 3.10
 
 HERE = Path(__file__).parent
 OUT = HERE / "modular"
-TAG = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
 # the kinds of plugin, as the suffix of an aimm_core.* entry point group, and the page title
 KINDS = {
     "marketplaces": "Marketplaces",
@@ -47,16 +45,6 @@ KINDS = {
 
 def run(*args: str) -> str:
     return subprocess.run(args, check=True, capture_output=True, text=True, timeout=120).stdout
-
-
-def latest_tag(url: str) -> str | None:
-    """The highest vX.Y.Z tag of the repository, or None."""
-    tags = []
-    for line in run("git", "ls-remote", "--tags", "--refs", url).splitlines():
-        name = line.split("refs/tags/", 1)[-1]
-        if m := TAG.match(name):
-            tags.append((tuple(int(g) for g in m.groups()), name))
-    return max(tags)[1] if tags else None
 
 
 def absolute_links(text: str, repo: str, ref: str) -> str:
@@ -80,12 +68,10 @@ def fetch(repo: str) -> dict:
     if local and (Path(local) / name).is_dir():
         return copy_docs(Path(local) / name, repo, name, "HEAD", "local checkout")
     url = f"https://github.com/{repo}.git"
-    tag = latest_tag(url)
     with tempfile.TemporaryDirectory() as tmp:
         clone = Path(tmp) / name
-        branch = ["--branch", tag] if tag else []
-        run("git", "clone", "--depth", "1", *branch, url, str(clone))
-        return copy_docs(clone, repo, name, tag or "HEAD", tag or "default branch")
+        run("git", "clone", "--depth", "1", url, str(clone))
+        return copy_docs(clone, repo, name, "HEAD", "default branch")
 
 
 def copy_docs(clone: Path, repo: str, name: str, ref: str, label: str) -> dict:
