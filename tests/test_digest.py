@@ -249,7 +249,8 @@ def test_search_counts_when_daylight_saving_time_ends(
     for when, n in ((first, 1), (second, 2)):
         monkeypatch.setattr(time, "time", lambda when=when: when)
         counter.increment(CounterItem.SEARCH_PERFORMED, "gopro", n, local_cache=temp_cache)
-    monkeypatch.undo()
+    # still that day: the counts expire, and are read, on the cache's clock
+    monkeypatch.setattr(time, "time", lambda: second)
     searches = CounterItem.SEARCH_PERFORMED.value
     assert counter.since(first, local_cache=temp_cache) == {"gopro": {searches: 3}}
     assert counter.since(first, second, local_cache=temp_cache) == {"gopro": {searches: 1}}
@@ -771,7 +772,11 @@ def test_digest_listing_status() -> None:
     assert "· Sold" in phone and "Updates (2)" in phone
 
 
-def test_compose_digest_reads_earlier_records_for_updates(temp_cache: Cache) -> None:
+def test_compose_digest_reads_earlier_records_for_updates(
+    monkeypatch: pytest.MonkeyPatch, temp_cache: Cache
+) -> None:
+    # the history cutoff counts back from now: a fixed NOW needs a fixed clock
+    monkeypatch.setattr(time, "time", lambda: NOW)
     record = rec(NOW - 3 * dg.DIGEST_PERIOD, "ipad", "notified", listing_id="3")
     record.state, record.state_changed = "sold", NOW - 60
     record_evaluation(record, local_cache=temp_cache)
