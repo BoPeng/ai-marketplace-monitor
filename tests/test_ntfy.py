@@ -130,10 +130,11 @@ def test_placeholders_keep_other_braces() -> None:
     assert fill_placeholders({"a": ["{url}"], "b": 3}, values) == {"a": ["{url}"], "b": 3}
 
 
-def test_markdown_is_kept_per_listing(listing: Listing, post: MagicMock) -> None:
-    assert notify(config(ntfy_per_listing=True, message_format="markdown"), [listing])
-    assert post.call_args.kwargs["json"]["markdown"] is True
+def test_markdown_follows_message_format_per_listing(listing: Listing, post: MagicMock) -> None:
+    # markdown is the default format
     assert notify(config(ntfy_per_listing=True), [listing])
+    assert post.call_args.kwargs["json"]["markdown"] is True
+    assert notify(config(ntfy_per_listing=True, message_format="plain_text"), [listing])
     assert post.call_args.kwargs["json"]["markdown"] is False
 
 
