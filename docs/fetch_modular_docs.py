@@ -1,5 +1,11 @@
 """Copy the documentation of the modular aimm repositories into ``docs/modular/``.
 
+Each plugin documents itself in its ``docs/`` folder: ``index.md`` describes the package, and
+``ai.md``, ``notification.md``, ``email.md``, ``marketplaces.md`` or ``commands.md`` describe what
+it provides of that kind (a repository with only a README gets that as ``index.md``). What a
+package provides is read from the ``aimm_core.*`` entry points of its ``pyproject.toml``. From
+those the script writes the overview page and one page for each kind, listing its packages.
+
 Run it before building the site: ``python docs/fetch_modular_docs.py``. Read the Docs runs it in
 ``.readthedocs.yaml`` (``jobs.pre_build``). For each repository in ``modular-repos.txt`` it takes
 the latest release tag (the default branch if there is none), and copies the repository's
@@ -15,9 +21,22 @@ import sys
 import tempfile
 from pathlib import Path
 
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
+
 HERE = Path(__file__).parent
 OUT = HERE / "modular"
 TAG = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)$")
+# the kinds of plugin, as the suffix of an aimm_core.* entry point group, and the page title
+KINDS = {
+    "marketplaces": "Marketplaces",
+    "ai": "AI services",
+    "notification": "Notification channels",
+    "email": "Email",
+    "commands": "Commands and interfaces",
+}
 
 
 def run(*args: str) -> str:
@@ -49,7 +68,7 @@ def absolute_links(text: str, repo: str, ref: str) -> str:
     return re.sub(r"(!?)\[([^\]]*)\]\(([^)\s]+)\)", fix, text)
 
 
-def fetch(repo: str) -> str:
+def fetch(repo: str) -> dict:
     name = repo.split("/")[1]
     url = f"https://github.com/{repo}.git"
     tag = latest_tag(url)
@@ -59,16 +78,51 @@ def fetch(repo: str) -> str:
         run("git", "clone", "--depth", "1", *branch, url, str(clone))
         target = OUT / name
         shutil.rmtree(target, ignore_errors=True)
-        if (clone / "docs" / "index.md").is_file():
+        project = tomllib.loads((clone / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+        entry_points = project.get("entry-points", {})
+        info = {
+            "name": name,
+            "description": project.get("description", ""),
+            "kinds": [k for k in KINDS if f"aimm_core.{k}" in entry_points],
+            "source": "docs/" if (clone / "docs" / "index.md").is_file() else "README.md",
+            "ref": tag or "default branch",
+        }
+        if info["source"] == "docs/":
             shutil.copytree(clone / "docs", target, ignore=shutil.ignore_patterns(".*"))
-            return f"{name} {tag or 'default branch'}: docs/"
+            info["pages"] = {p.stem for p in target.glob("*.md")}
+            return info
         readme = clone / "README.md"
         target.mkdir(parents=True)
         (target / "index.md").write_text(
             absolute_links(readme.read_text(encoding="utf-8"), repo, tag or "HEAD"),
             encoding="utf-8",
         )
-        return f"{name} {tag or 'default branch'}: README.md"
+        info["pages"] = {"index"}
+        return info
+
+
+def write_overview(packages: list[dict]) -> None:
+    """The page listing every package, and a page for each kind listing its packages."""
+    rows = "\n".join(
+        f"| [{p['name']}]({p['name']}/index.md) | {p['description']} | "
+        + ", ".join(KINDS[k] for k in p["kinds"])
+        + " |"
+        for p in packages
+    )
+    (OUT / "overview.md").write_text(
+        "# All packages\n\n"
+        "| Package | What it adds | Provides |\n| --- | --- | --- |\n" + rows + "\n",
+        encoding="utf-8",
+    )
+    for kind, title in KINDS.items():
+        items = []
+        for p in packages:
+            if kind not in p["kinds"]:
+                continue
+            page = kind if kind in p["pages"] else "index"
+            items.append(f"- [{p['name']}]({p['name']}/{page}.md): {p['description']}")
+        if items:
+            (OUT / f"{kind}.md").write_text(f"# {title}\n\n" + "\n".join(items) + "\n", encoding="utf-8")
 
 
 def main() -> None:
@@ -77,12 +131,19 @@ def main() -> None:
         for line in (HERE / "modular-repos.txt").read_text().splitlines()
         if line.strip() and not line.startswith("#")
     ]
-    OUT.mkdir(exist_ok=True)
+    shutil.rmtree(OUT, ignore_errors=True)
+    OUT.mkdir()
+    packages = []
     for repo in repos:
         try:
-            print(f"fetched {fetch(repo)}")
+            info = fetch(repo)
         except Exception as e:  # a missing repository must not break the build
             print(f"WARNING: skipped {repo}: {e}", file=sys.stderr)
+            continue
+        packages.append(info)
+        kinds = ", ".join(info["kinds"]) or "no plugin kinds"
+        print(f"fetched {info['name']} {info['ref']}: {info['source']} ({kinds})")
+    write_overview(packages)
 
 
 if __name__ == "__main__":
