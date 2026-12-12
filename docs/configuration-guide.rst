@@ -121,6 +121,10 @@ Without UnitySVC
 AI through a subscription CLI (Claude Code and others)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+.. note::
+
+    This built-in provider stays for classic aimm. Development of subscription CLI support continues in the `aimm-ai-subscription <https://github.com/BoPeng/aimm-ai-subscription>`_ plugin, which replaces it; use that for new setups.
+
 ``[ai.subscription]`` rates listings with an AI command-line tool that is signed in with a subscription, such as `Claude Code <https://claude.com/claude-code>`_, instead of an API key. Ratings then count toward the subscription's usage limits rather than being billed per token:
 
 .. code-block:: toml

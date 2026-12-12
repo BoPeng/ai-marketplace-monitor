@@ -1,7 +1,5 @@
 import io
 import json
-import os
-import signal
 import subprocess
 from pathlib import Path
 from types import SimpleNamespace
@@ -62,9 +60,11 @@ class FakeProcess:
         return "\n".join(json.dumps(e) for e in events) + "\n", ""
 
     def __enter__(self) -> "FakeProcess":
+        """Act as a context manager, like Popen."""
         return self
 
     def __exit__(self, *args: Any) -> None:
+        """Leave the context manager, like Popen."""
         pass
 
 
@@ -76,7 +76,9 @@ class FakeCLI:
         self.calls: List[SimpleNamespace] = []
         self.killed: List[int] = []
         monkeypatch.setattr(ai_module.shutil, "which", lambda command: f"/usr/bin/{command}")
-        monkeypatch.setattr(ai_module.subprocess, "Popen", lambda argv, **kw: FakeProcess(self, argv, **kw))
+        monkeypatch.setattr(
+            ai_module.subprocess, "Popen", lambda argv, **kw: FakeProcess(self, argv, **kw)
+        )
         monkeypatch.setattr(ai_module.os, "killpg", lambda pid, sig: self.killed.append(pid))
 
     @property
@@ -118,7 +120,9 @@ def unique(listing: Listing, item_config: FacebookItemConfig) -> str:
 def photo(monkeypatch: pytest.MonkeyPatch, listing: Listing) -> None:
     buffer = io.BytesIO()
     Image.new("RGB", (2000, 1000)).save(buffer, format="PNG")
-    get = MagicMock(return_value=SimpleNamespace(content=buffer.getvalue(), raise_for_status=lambda: None))
+    get = MagicMock(
+        return_value=SimpleNamespace(content=buffer.getvalue(), raise_for_status=lambda: None)
+    )
     monkeypatch.setattr(ai_module.requests, "get", get)
     listing.image = "https://example.com/listing.jpg"
 
@@ -141,7 +145,10 @@ def test_subscription_is_a_provider() -> None:
         ({"command": "claude -p --dangerously-skip-permissions"}, "act without asking"),
         ({"command": "codex exec --full-auto -", "allow_any_command": True}, "act without asking"),
         ({"command": "gemini --yolo", "allow_any_command": True}, "act without asking"),
-        ({"command": "gemini --approval-mode=yolo", "allow_any_command": True}, "act without asking"),
+        (
+            {"command": "gemini --approval-mode=yolo", "allow_any_command": True},
+            "act without asking",
+        ),
         ({"command": "claude -p --allowedTools Bash"}, "sets --allowedTools"),
         ({"command": "claude -p --mcp-config x.json"}, "sets --mcp-config"),
         ({"command": "claude -p --permission-mode=acceptEdits"}, "sets --permission-mode"),
@@ -169,8 +176,15 @@ def test_missing_command_is_reported(monkeypatch: pytest.MonkeyPatch) -> None:
 # claude
 
 
-def test_claude_runs_without_tools_settings_or_billing_credentials(monkeypatch: pytest.MonkeyPatch) -> None:
-    for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"):
+def test_claude_runs_without_tools_settings_or_billing_credentials(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    for var in (
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "CLAUDE_CODE_USE_BEDROCK",
+        "CLAUDE_CODE_USE_VERTEX",
+    ):
         monkeypatch.setenv(var, "1")
     monkeypatch.setenv("HOME_KEEP", "yes")
     fake = FakeCLI(monkeypatch, answer("OK"))
@@ -183,10 +197,17 @@ def test_claude_runs_without_tools_settings_or_billing_credentials(monkeypatch: 
     assert argv[:4] == ["/usr/bin/claude", "-p", "--model", "sonnet"]
     assert argv[argv.index("--tools") + 1] == ""
     assert argv[argv.index("--setting-sources") + 1] == ""
-    assert {"--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"} <= set(argv)
+    assert {"--strict-mcp-config", "--disable-slash-commands", "--no-session-persistence"} <= set(
+        argv
+    )
     assert argv[argv.index("--system-prompt") + 1] == "Be brief."
     env = call.env
-    assert not {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_USE_BEDROCK", "CLAUDE_CODE_USE_VERTEX"} & set(env)
+    assert not {
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "CLAUDE_CODE_USE_BEDROCK",
+        "CLAUDE_CODE_USE_VERTEX",
+    } & set(env)
     assert env["HOME_KEEP"] == "yes"
     assert call.start_new_session is True and call.cwd_existed and not Path(call.cwd).exists()
     assert "Hello" not in " ".join(argv)  # the prompt is on stdin only
@@ -306,7 +327,9 @@ def test_other_command_reads_stdout_with_the_photo_path(
     assert "--tools" not in call.argv  # claude's options are for claude only
 
 
-def test_other_command_without_photo_drops_the_image_option(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_other_command_without_photo_drops_the_image_option(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     fake = FakeCLI(monkeypatch, ("OK", "", 0))
     ai = backend(["codex", "exec", "-i", "{image}", "-"], allow_any_command=True)
     ai.connect()
@@ -365,7 +388,9 @@ def test_probe_checks_with_a_request_and_scrubs_errors(monkeypatch: pytest.Monke
 
     section = AISection(name="sub", raw={"provider": "subscription", "command": CLAUDE}, files=[])
     section.config = SubscriptionConfig(name="sub", provider="subscription", command=CLAUDE)
-    fake = FakeCLI(monkeypatch, answer("OK"), failure("bad token sk-ant-api03-abcdefghijklmnopqrstuv", 401))
+    fake = FakeCLI(
+        monkeypatch, answer("OK"), failure("bad token sk-ant-api03-abcdefghijklmnopqrstuv", 401)
+    )
     ok = probe_ai_section(section)
     assert ok.ok and ok.model == CLAUDE and fake.calls[-1].timeout == 60
     failed = probe_ai_section(section)
