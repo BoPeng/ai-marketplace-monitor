@@ -19,6 +19,8 @@ An intelligent tool that monitors **Facebook Marketplace** listings using AI to 
 
 **📚 [Read the Full Documentation](https://ai-marketplace-monitor.readthedocs.io/)**
 
+**☁️ [Try it hosted on UnitySVC](https://unitysvc.com/services/labs/aimm-unitysvc)**: nothing to install. UnitySVC runs AIMM for you in a container of its own, for **$15 a month, about $0.50 a day, billed by the minute** while it runs, so you can stop it when you are not searching. The AI that rates the listings and the notifications are billed at their own prices. It is for personal use, and scheduled searches are at least 30 minutes apart.
+
 AIMM runs in a terminal or in its web UI, which starts with it:
 
 **Command line**: each search, the listings it skips or excludes, and the AI's verdict on each new listing
