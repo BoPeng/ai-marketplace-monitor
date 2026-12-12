@@ -15,6 +15,8 @@ aimm is a core and plugins: each marketplace, AI service and notification channe
 
 See :doc:`modular/aimm-core/index` for the bundles (``base``, ``unitysvc`` and ``community``), and how to run aimm.
 
+To try aimm without installing anything, `UnitySVC runs it for you <https://unitysvc.com/services/labs/aimm-unitysvc>`_: **$15 a month, about $0.50 a day, billed by the minute** while it runs, plus the AI at its own price. See :doc:`modular/aimm-core/run` for this, Docker and self-hosting.
+
 .. note::
 
     The classic, single-package version of aimm (`ai-marketplace-monitor <https://pypi.org/project/ai-marketplace-monitor/>`_ on PyPI) is frozen at version 0.10.16 and receives no new development. Its documentation is in the `repository at that release <https://github.com/BoPeng/ai-marketplace-monitor/tree/v0.10.16/docs>`_.
