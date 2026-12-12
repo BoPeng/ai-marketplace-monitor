@@ -2,7 +2,7 @@
 readme = "README.md"
 name = "ai-marketplace-monitor"
 version = "0.10.16"
-description = "An AI-based tool for monitoring Facebook Marketplace and OfferUp"
+description = "An AI-based tool for monitoring Facebook Marketplace"
 authors = [{ name = "Bo Peng", email = "ben.bob@gmail.com" }]
 requires-python = ">=3.10"
 keywords = ["ai-marketplace-monitor"]
@@ -29,16 +29,16 @@ dependencies = [
   "humanize>=4.0.0",
   "schedule>=1.2.2",
   "inflect>=7.0.0",
-  "pillow>=10.0.0",
+  "pillow>=12.3.0",
   "jinja2>=3.0.0",
   "pyparsing>=3.1.0",
   "requests>=2.30.0",
-  "CurrencyConverter>=0.18.0",
+  "CurrencyConverter>=0.18.22",
   "tomli==2.2.1; python_version < '3.11'",
   "safety>=3.5.2",
   "pip-audit>=2.9.0",
   "python-telegram-bot>=22.3",
-  "fastapi>=0.110",
+  "fastapi>=0.143.3",
   "uvicorn[standard]>=0.27",
   "itsdangerous>=2.1",
   "bcrypt>=4.0",
@@ -66,7 +66,7 @@ dev = [
   "bump2version>=1.0.1",
   "watchdog[watchmedo]>=6.0.0",
   "pip-audit>=2.9.0",
-  "build>=1.0.0",
+  "build>=1.6.1",
   "twine>=5.0.0",
 ]
 test = [
@@ -76,7 +76,7 @@ test = [
   "pytest-cov>=6.0.0",
   "pytest-playwright>=0.7.0",
 ]
-linters = ["isort>=5.13.2,<10.0.0", "black>=24.10,<27.0", "ruff>=0.9.2,<0.18.0"]
+linters = ["isort>=5.13.2,<10.0.0", "black>=26.10.1,<27.0", "ruff>=0.9.2,<0.18.0"]
 security = ["safety>=3.2.11"]
 typing = ["mypy>=1.13.0"]
 docs = [
@@ -86,6 +86,7 @@ docs = [
   "sphinx-copybutton>=0.5.2",
   "sphinxext-opengraph>=0.9.0",
   "linkify-it-py>=2.0.0",
+  "sphinxcontrib-mermaid>=1.0.0",
 ]
 
 [tool.coverage.paths]
