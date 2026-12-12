@@ -139,3 +139,6 @@ dmypy.json
 docker-compose/.env
 docker-compose/data/
 docker-compose/docker-compose.override.yml
+
+# fetched from the modular aimm repositories by docs/fetch_modular_docs.py
+docs/modular/

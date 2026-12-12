@@ -5,12 +5,9 @@ build:
   tools:
     python: "3.13"
   jobs:
-    post_create_environment:
-      # Install uv for faster dependency resolution
-      - pip install uv
-    post_install:
-      # Install the package with documentation dependencies
-      - uv pip install -e .[docs]
+    pre_build:
+      # Fetch the documentation of the modular aimm repositories into docs/modular/
+      - python docs/fetch_modular_docs.py
 
 formats: all
 
@@ -21,5 +18,3 @@ sphinx:
 python:
   install:
     - requirements: docs/requirements.txt
-    - method: pip
-      path: .
