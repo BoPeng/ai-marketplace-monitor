@@ -7,7 +7,7 @@ services:
       APP_PORT: 8467
 
   web:
-    image: ghcr.io/bopeng/ai-marketplace-monitor:0.10.16@sha256:3ec11f64ec804027b30eb4ba226eb4f0e0dd98fd0dd808e570d277fb5525b5a4
+    image: ghcr.io/bopeng/ai-marketplace-monitor:0.10.17@sha256:347c9d7e4b73878db1b2f25659b11bcd395c3c08d6d1787e137280c118e82f12
     restart: on-failure
     stop_grace_period: 1m
     environment:
