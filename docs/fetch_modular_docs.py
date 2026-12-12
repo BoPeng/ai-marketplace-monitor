@@ -145,7 +145,9 @@ def write_overview(packages: list[dict]) -> None:
             page = kind if kind in p["pages"] else "index"
             items.append(f"- [{p['name']}]({p['name']}/{page}.md): {p['description']}")
         if items:
-            (OUT / f"{kind}.md").write_text(f"# {title}\n\n" + "\n".join(items) + "\n", encoding="utf-8")
+            (OUT / f"{kind}.md").write_text(
+                f"# {title}\n\n" + "\n".join(items) + "\n", encoding="utf-8"
+            )
 
 
 def main() -> None:
