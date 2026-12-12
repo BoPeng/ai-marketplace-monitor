@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.10.17] - 2026-12-12
+
+This is the last release of the classic, single-package aimm. AIMM continues as [aimm-core](https://github.com/BoPeng/aimm-core) and its plugins, whose documentation replaces the classic documentation on Read the Docs; the classic documentation stays at the [0.10.16 release](https://github.com/BoPeng/ai-marketplace-monitor/tree/v0.10.16/docs).
+
+### Added
+- `[ai.subscription]` rates listings and writes digest summaries with a command-line AI tool that is signed in with a subscription, such as `claude -p --model sonnet`, so the usage counts toward the subscription instead of being billed per token.
+- `rate_limit` in an `[ai.*]` section spaces out the requests to an AI service, such as `"15/minute"` or `"1500/day"`.
+- `[notification.ntfy]` can send one notification for each listing (`ntfy_per_listing`), with the listing's photo attached and the listing opened when you tap the notification, and with action buttons. The options are off unless set.
+- Email has its own `[email.*]` sections, each with its own channels and daily digest. aimm updates an older configuration file to them.
+- UnitySVC notifications carry the listing's link and photos, and use markdown by default.
+- `search_city` can be a table of values by marketplace type, in an item, a region or a marketplace section.
+- The web UI's sign-in has an `auto` default that works without Facebook credentials.
+
+### Changed
+- An item without `marketplace` is searched in every marketplace section, as its documentation said, not only in the first one.
+- `message_format` is `plain_text` or `markdown`; `html` is migrated to `markdown`.
+- The browser starts only when a marketplace or the web UI's browser view needs it.
+- The Docker images are published for releases only, so `latest` is the newest release and not the newest commit.
+- The documentation on Read the Docs describes the modular aimm. The README links to the classic pages at the 0.10.16 release.
+
+### Fixed
+- The answer of an Anthropic model that thinks before it answers is read from its text block, not from the first block.
+- A chat panel that Facebook opens over the Marketplace page after a login no longer stops aimm from setting the search radius.
+- The Docker image builds again: it installs `libatomic1`, which the latest Playwright needs.
+
 ## [0.10.16] - 2026-10-14
 
 ### Added
@@ -439,7 +464,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - First release on PyPI.
 
-[Unreleased]: https://github.com/BoPeng/ai-marketplace-monitor/compare/v0.10.16...HEAD
+[Unreleased]: https://github.com/BoPeng/ai-marketplace-monitor/compare/v0.10.17...HEAD
+[0.10.17]: https://github.com/BoPeng/ai-marketplace-monitor/compare/v0.10.16...v0.10.17
 [0.10.16]: https://github.com/BoPeng/ai-marketplace-monitor/compare/v0.10.15...v0.10.16
 [0.10.15]: https://github.com/BoPeng/ai-marketplace-monitor/compare/v0.10.14...v0.10.15
 [0.10.14]: https://github.com/BoPeng/ai-marketplace-monitor/compare/v0.10.13...v0.10.14

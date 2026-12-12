@@ -10,4 +10,4 @@ AI Marketplace Monitor (aimm) watches Facebook Marketplace for the items you wan
 
 The default configuration uses one [UnitySVC](https://unitysvc.com) API key both for the AI that rates listings (OpenAI, Anthropic and other engines) and for email and phone notifications. You can configure other providers instead.
 
-See the [Docker installation guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/main/docs/docker-installation.md) for more.
+See the [Docker installation guide](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/docker-installation.md) for more.
