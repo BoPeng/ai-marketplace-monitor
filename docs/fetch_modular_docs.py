@@ -74,11 +74,22 @@ def fetch(repo: str) -> dict:
         return copy_docs(clone, repo, name, "HEAD", "default branch")
 
 
+def first_paragraph(readme: Path) -> str:
+    """The first paragraph of a README, as one line."""
+    text = readme.read_text(encoding="utf-8").split("\n\n")
+    return next((p.replace("\n", " ") for p in text if p.strip() and not p.startswith("#")), "")
+
+
 def copy_docs(clone: Path, repo: str, name: str, ref: str, label: str) -> dict:
     """Copy the documentation of the checkout ``clone`` into ``docs/modular/<name>/``."""
     target = OUT / name
     shutil.rmtree(target, ignore_errors=True)
-    project = tomllib.loads((clone / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    pyproject = clone / "pyproject.toml"
+    project = (
+        tomllib.loads(pyproject.read_text(encoding="utf-8"))["project"]
+        if pyproject.is_file()
+        else {"description": first_paragraph(clone / "README.md")}
+    )
     entry_points = project.get("entry-points", {})
     info = {
         "name": name,
