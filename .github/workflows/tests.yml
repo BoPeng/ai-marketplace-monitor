@@ -31,7 +31,8 @@ jobs:
   tests:
     needs: linting
     name: ${{ matrix.os }} / ${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}-latest
+    # Ubuntu is pinned: ubuntu-latest is 26.04 now, which Playwright cannot install Chromium on
+    runs-on: ${{ matrix.os == 'Ubuntu' && 'ubuntu-24.04' || 'macos-latest' }}
     strategy:
       matrix:
         os: [Ubuntu, MacOS]
