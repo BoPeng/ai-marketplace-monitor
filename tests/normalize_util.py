@@ -15,8 +15,8 @@ from ai_marketplace_monitor.config import SYSTEM_CONFIG
 
 ROOT = Path(__file__).parent.parent
 EXAMPLES: List[Path] = [
-    ROOT / "docs" / "minimal_config.toml",
-    ROOT / "docs" / "example_config.toml",
+    ROOT / "tests" / "data" / "minimal_config.toml",
+    ROOT / "tests" / "data" / "example_config.toml",
 ]
 
 

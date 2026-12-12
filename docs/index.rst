@@ -1,54 +1,42 @@
-AI Marketplace Monitor Documentation
-====================================
-
-An intelligent tool that monitors **Facebook Marketplace** listings using AI to help you find the best deals. Get instant notifications when items matching your criteria are posted, with AI-powered analysis of each listing.
-
-.. image:: AIMM_neutral.png
-   :alt: AI Marketplace Monitor Logo
-   :align: center
-
-Getting Started
-===============
-
-.. toctree::
-   :maxdepth: 2
-
-   quickstart
-   installation
-   usage
-   features
-
-Reference & Setup
-=================
-
-.. toctree::
-   :maxdepth: 2
-
-   configuration-guide
-   Configuration Reference <configuration>
-   webui
-   troubleshooting
-
-Development & Reference
+AI Marketplace Monitor
 ======================
 
+.. image:: AIMM_neutral.png
+   :alt: AI Marketplace Monitor logo
+   :align: center
+
+AI Marketplace Monitor (aimm) watches online marketplaces for the items you describe, has an AI rate each listing it finds against what you want, and tells you about the good ones.
+
+aimm is a core and plugins: each marketplace, AI service and notification channel is a package you install, and anyone can write more. Pick a bundle to start:
+
+.. code-block:: console
+
+    $ pip install "aimm-core[community]"
+
+See :doc:`modular/aimm-core/index` for the bundles (``base``, ``unitysvc`` and ``community``), and how to run aimm.
+
+To try aimm without installing anything, `UnitySVC runs it for you <https://unitysvc.com/services/labs/aimm-unitysvc>`_: **$15 a month, about $0.50 a day, billed by the minute** while it runs, plus the AI at its own price. See :doc:`modular/aimm-core/run` for this, Docker and self-hosting.
+
+.. note::
+
+    The classic, single-package version of aimm (`ai-marketplace-monitor <https://pypi.org/project/ai-marketplace-monitor/>`_ on PyPI) is frozen at version 0.10.16 and receives no new development. Its documentation is in the `repository at that release <https://github.com/BoPeng/ai-marketplace-monitor/tree/v0.10.16/docs>`_.
+
 .. toctree::
    :maxdepth: 2
+   :caption: Getting started
 
-   changelog
-   contributing
+   modular/aimm-core/index
+   modular/aimm-core/configuration
+   modular/aimm-core/packages
 
 .. toctree::
-   :hidden:
-   :caption: Project Links
+   :maxdepth: 2
+   :caption: Plugins
 
-   GitHub Repository <https://github.com/BoPeng/ai-marketplace-monitor>
-   PyPI Package <https://pypi.org/project/ai-marketplace-monitor/>
-   License <license>
+   plugins
 
-Indices and Tables
-==================
+.. toctree::
+   :maxdepth: 2
+   :caption: Writing plugins
 
-* :ref:`genindex`
-* :ref:`modindex`
-* :ref:`search`
+   modular/aimm-core/development/README
