@@ -29,6 +29,14 @@ Reference & Setup
    webui
    troubleshooting
 
+Modular aimm
+============
+
+.. toctree::
+   :maxdepth: 2
+
+   plugins
+
 Development & Reference
 ======================
 

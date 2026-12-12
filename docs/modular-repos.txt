@@ -1,0 +1,13 @@
+# The repositories whose documentation is part of this site, one owner/name per line.
+# docs/fetch_modular_docs.py copies each one's docs/ folder (or its README.md) into docs/modular/.
+BoPeng/aimm-core
+BoPeng/aimm-webui
+BoPeng/aimm-configure
+BoPeng/aimm-mcp
+BoPeng/aimm-browser
+BoPeng/aimm-openai
+BoPeng/aimm-anthropic
+BoPeng/aimm-ollama
+BoPeng/aimm-ntfy
+unitysvc-labs/aimm-unitysvc
+unitysvc-labs/aimm-ebay

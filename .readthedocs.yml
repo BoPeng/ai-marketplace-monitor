@@ -8,6 +8,9 @@ build:
     post_create_environment:
       # Install uv for faster dependency resolution
       - pip install uv
+    pre_build:
+      # Fetch the documentation of the modular aimm repositories into docs/modular/
+      - python docs/fetch_modular_docs.py
     post_install:
       # Install the package with documentation dependencies
       - uv pip install -e .[docs]
