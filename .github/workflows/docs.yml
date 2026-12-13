@@ -4,47 +4,35 @@ name: docs
 # modular repository from its default branch each time it is built (docs/fetch_modular_docs.py),
 # and a merge in one of those repositories does not start a build: run this workflow after one.
 #
-# One-time setup: in the Read the Docs project, Admin > Integrations > Add integration >
-# "Generic API incoming webhook"; then save its URL as the repository secret RTD_WEBHOOK_URL
-# and its token as RTD_WEBHOOK_TOKEN.
+# One-time setup: on Read the Docs, open your account's Settings > API Tokens, create a token,
+# and save it as the repository secret RTD_API_TOKEN. Its account must maintain the project.
 on:
   workflow_dispatch:
     inputs:
-      refs:
-        description: "The branches or tags to build, separated by commas; empty: main (latest) and the newest release tag (stable)"
+      versions:
+        description: "The Read the Docs versions to build, separated by commas"
         required: false
-        default: ""
+        default: "latest,stable"
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Start the Read the Docs build
+      - name: Start the Read the Docs builds
         env:
-          RTD_WEBHOOK_URL: ${{ secrets.RTD_WEBHOOK_URL }}
-          RTD_WEBHOOK_TOKEN: ${{ secrets.RTD_WEBHOOK_TOKEN }}
-          REFS: ${{ inputs.refs }}
+          RTD_API_TOKEN: ${{ secrets.RTD_API_TOKEN }}
+          VERSIONS: ${{ inputs.versions }}
+          PROJECT: ai-marketplace-monitor
         run: |
-          if [ -z "$RTD_WEBHOOK_URL" ] || [ -z "$RTD_WEBHOOK_TOKEN" ]; then
-            echo "::error::Set the repository secrets RTD_WEBHOOK_URL and RTD_WEBHOOK_TOKEN (see the top of this workflow)."
+          if [ -z "$RTD_API_TOKEN" ]; then
+            echo "::error::Set the repository secret RTD_API_TOKEN (see the top of this workflow)."
             exit 1
           fi
-          # the webhook takes the names of branches and tags, not Read the Docs' version names:
-          # latest is main, and stable is the newest release tag
-          if [ -z "$REFS" ]; then
-            REFS="main,$(git tag --list 'v*' --sort=-v:refname | head -1)"
-          fi
-          reply=$(curl --fail-with-body -sS -X POST \
-            --data-urlencode "token=$RTD_WEBHOOK_TOKEN" \
-            --data-urlencode "branches=$REFS" \
-            "$RTD_WEBHOOK_URL")
-          echo "$reply"
-          if ! echo "$reply" | grep -q '"build_triggered": *true'; then
-            echo "::error::Read the Docs started no build for $REFS"
-            exit 1
-          fi
-          echo "Started a build of $REFS: https://app.readthedocs.org/projects/ai-marketplace-monitor/builds/" >> "$GITHUB_STEP_SUMMARY"
+          for version in ${VERSIONS//,/ }; do
+            # a 202 answer with the build; any other status fails the step
+            curl --fail-with-body -sS -X POST \
+              -H "Authorization: Token $RTD_API_TOKEN" \
+              "https://app.readthedocs.org/api/v3/projects/$PROJECT/versions/$version/builds/"
+            echo
+            echo "Started a build of $version: https://app.readthedocs.org/projects/$PROJECT/builds/" >> "$GITHUB_STEP_SUMMARY"
+          done
