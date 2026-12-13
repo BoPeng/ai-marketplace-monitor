@@ -15,7 +15,7 @@
 
 </div>
 
-An intelligent tool that monitors **Facebook Marketplace** listings using AI to help you find the best deals. Get instant notifications when items matching your criteria are posted, with AI-powered analysis of each listing.
+An intelligent tool that monitors marketplace listings (**Facebook Marketplace** in this classic version, and **eBay** and more through the modular [aimm-core](https://github.com/BoPeng/aimm-core) packages) using AI to help you find the best deals. Get instant notifications when items matching your criteria are posted, with AI-powered analysis of each listing.
 
 **📚 [Read the Full Documentation](https://ai-marketplace-monitor.readthedocs.io/)**
 
@@ -112,7 +112,7 @@ AI: Great deal; A well-priced, well-maintained camera meets all search criteria,
 
 ### What you need
 
-AIMM searches **Facebook Marketplace**, which needs a Facebook account for AIMM to log in with (`FACEBOOK_USERNAME` and `FACEBOOK_PASSWORD`) and a browser that AIMM controls (installed with `playwright install`). To rate listings and to tell you about them, it uses three external services: an AI, email, and phone or chat alerts. You can set them up in one of two ways:
+Classic AIMM searches **Facebook Marketplace** only. eBay search is in the modular [aimm-ebay](https://github.com/BoPeng/aimm-ebay) package and is not part of classic AIMM. It uses eBay's official API, so it needs no browser, but you must either [join the eBay Developers Program](https://developer.ebay.com) and create your own App ID and Cert ID, or use the [hosted version on UnitySVC](https://unitysvc.com/services/labs/aimm-unitysvc), which does not need your own eBay keys. Facebook Marketplace search needs a Facebook account for AIMM to log in with (`FACEBOOK_USERNAME` and `FACEBOOK_PASSWORD`) and a browser that AIMM controls (installed with `playwright install`). To rate listings and to tell you about them, it uses three external services: an AI, email, and phone or chat alerts. You can set them up in one of two ways:
 
 **1. With UnitySVC (recommended).** One API key (`UNITYSVC_API_KEY`) covers all three: AI models paid per use, free email to your UnitySVC address or through your own mail server, and alerts to Discord, Slack, Telegram, Pushover, SMS and 100+ other channels. Accounts you already have, such as an OpenAI key or a Telegram bot, are saved once in UnitySVC instead of in AIMM's configuration. UnitySVC is run by the maintainer of AIMM; [Why UnitySVC](https://github.com/BoPeng/ai-marketplace-monitor/blob/v0.10.16/docs/README.md#why-unitysvc) explains how it works.
 
