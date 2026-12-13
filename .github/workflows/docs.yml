@@ -10,28 +10,41 @@ name: docs
 on:
   workflow_dispatch:
     inputs:
-      versions:
-        description: "The Read the Docs versions to build, separated by commas"
+      refs:
+        description: "The branches or tags to build, separated by commas; empty: main (latest) and the newest release tag (stable)"
         required: false
-        default: "latest,stable"
+        default: ""
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Start the Read the Docs build
         env:
           RTD_WEBHOOK_URL: ${{ secrets.RTD_WEBHOOK_URL }}
           RTD_WEBHOOK_TOKEN: ${{ secrets.RTD_WEBHOOK_TOKEN }}
-          VERSIONS: ${{ inputs.versions }}
+          REFS: ${{ inputs.refs }}
         run: |
           if [ -z "$RTD_WEBHOOK_URL" ] || [ -z "$RTD_WEBHOOK_TOKEN" ]; then
             echo "::error::Set the repository secrets RTD_WEBHOOK_URL and RTD_WEBHOOK_TOKEN (see the top of this workflow)."
             exit 1
           fi
-          curl --fail-with-body -sS -X POST \
+          # the webhook takes the names of branches and tags, not Read the Docs' version names:
+          # latest is main, and stable is the newest release tag
+          if [ -z "$REFS" ]; then
+            REFS="main,$(git tag --list 'v*' --sort=-v:refname | head -1)"
+          fi
+          reply=$(curl --fail-with-body -sS -X POST \
             --data-urlencode "token=$RTD_WEBHOOK_TOKEN" \
-            --data-urlencode "branches=$VERSIONS" \
-            "$RTD_WEBHOOK_URL"
-          echo
-          echo "Started a build of $VERSIONS: https://app.readthedocs.org/projects/ai-marketplace-monitor/builds/" >> "$GITHUB_STEP_SUMMARY"
+            --data-urlencode "branches=$REFS" \
+            "$RTD_WEBHOOK_URL")
+          echo "$reply"
+          if ! echo "$reply" | grep -q '"build_triggered": *true'; then
+            echo "::error::Read the Docs started no build for $REFS"
+            exit 1
+          fi
+          echo "Started a build of $REFS: https://app.readthedocs.org/projects/ai-marketplace-monitor/builds/" >> "$GITHUB_STEP_SUMMARY"
