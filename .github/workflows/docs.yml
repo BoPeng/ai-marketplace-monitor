@@ -1,0 +1,37 @@
+name: docs
+
+# Rebuilds the documentation on Read the Docs. The site fetches the docs/ folder of every
+# modular repository from its default branch each time it is built (docs/fetch_modular_docs.py),
+# and a merge in one of those repositories does not start a build: run this workflow after one.
+#
+# One-time setup: in the Read the Docs project, Admin > Integrations > Add integration >
+# "Generic API incoming webhook"; then save its URL as the repository secret RTD_WEBHOOK_URL
+# and its token as RTD_WEBHOOK_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      versions:
+        description: "The Read the Docs versions to build, separated by commas"
+        required: false
+        default: "latest,stable"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the Read the Docs build
+        env:
+          RTD_WEBHOOK_URL: ${{ secrets.RTD_WEBHOOK_URL }}
+          RTD_WEBHOOK_TOKEN: ${{ secrets.RTD_WEBHOOK_TOKEN }}
+          VERSIONS: ${{ inputs.versions }}
+        run: |
+          if [ -z "$RTD_WEBHOOK_URL" ] || [ -z "$RTD_WEBHOOK_TOKEN" ]; then
+            echo "::error::Set the repository secrets RTD_WEBHOOK_URL and RTD_WEBHOOK_TOKEN (see the top of this workflow)."
+            exit 1
+          fi
+          curl --fail-with-body -sS -X POST \
+            --data-urlencode "token=$RTD_WEBHOOK_TOKEN" \
+            --data-urlencode "branches=$VERSIONS" \
+            "$RTD_WEBHOOK_URL"
+          echo
+          echo "Started a build of $VERSIONS: https://app.readthedocs.org/projects/ai-marketplace-monitor/builds/" >> "$GITHUB_STEP_SUMMARY"
